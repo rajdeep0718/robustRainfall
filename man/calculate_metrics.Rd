@@ -4,7 +4,7 @@
 \alias{calculate_metrics}
 \title{Calculate SE, Bias, MSE, and Asymptotic Relative Efficiency (ARE)}
 \usage{
-calculate_metrics(data, dist_name, alpha, estimated_params, B = 50)
+calculate_metrics(data, dist_name, alpha, estimated_params, B = 1000)
 }
 \description{
 Calculate SE, Bias, MSE, and Asymptotic Relative Efficiency (ARE)

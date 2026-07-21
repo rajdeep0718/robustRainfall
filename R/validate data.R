@@ -10,8 +10,8 @@ validate_rainfall_data <- function(data, dist_name) {
   }
 
   if (any(is.na(data))) {
-    warning("Dataset contains missing values (NA). These have been automatically removed.")
-    data <- data[!is.na(data)]
+    stop("Dataset contains missing values (NA).")
+
   }
 
   # 2. Daily Rainfall Bound Constraints (Value must be >= 0)

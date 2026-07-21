@@ -2,10 +2,10 @@
 % Please edit documentation in R/mdpde.R
 \name{calculate_mdpde}
 \alias{calculate_mdpde}
-\title{Rectified Master Optimizer for MDPDE using L-BFGS-B Constraints}
+\title{Rectified Master Optimizer for MDPDE using Nelder-Mead with Boundary Penalties}
 \usage{
 calculate_mdpde(data, dist_name, alpha, start_params)
 }
 \description{
-Rectified Master Optimizer for MDPDE using L-BFGS-B Constraints
+Rectified Master Optimizer for MDPDE using Nelder-Mead with Boundary Penalties
 }

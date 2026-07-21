@@ -24,17 +24,18 @@
   )
 }
 
-#' Rectified Master Optimizer for MDPDE using L-BFGS-B Constraints
+#' Rectified Master Optimizer for MDPDE using Nelder-Mead with Boundary Penalties
 #' @export
 calculate_mdpde <- function(data, dist_name, alpha, start_params) {
   dfunc <- .resolve_density(dist_name)
 
-  # Ensure starting parameters are within bounds
-  start_params <- pmax(start_params, 1e-3)
+  # Strict check to ensure initial values start comfortably inside positive space
+  start_params <- pmax(start_params, 1e-2)
 
+  # --- MDPDE Objective Function Formulation ---
   mdpde_objective <- function(params) {
-    # Guard: Return high penalty if optimizer violates positive boundaries
-    if (any(params <= 0)) return(1e10)
+    # Nelder-Mead Barrier Guard: penalize parameters that wander close to or below zero
+    if (any(params <= 1e-5)) return(1e10)
 
     int_val <- tryCatch({
       stats::integrate(function(x) {
@@ -44,7 +45,7 @@ calculate_mdpde <- function(data, dist_name, alpha, start_params) {
         val^(1 + alpha)
       }, lower = 0, upper = Inf)$value
     }, error = function(e) {
-      # Fallback Riemann integration approximation
+      # Fallback Riemann integration grid approximation if adaptive limits overflow
       grid <- seq(1e-4, max(data) * 4, length.out = 2000)
       args <- c(list(grid), as.list(params))
       dens_vals <- do.call(dfunc, args)
@@ -57,29 +58,32 @@ calculate_mdpde <- function(data, dist_name, alpha, start_params) {
     args_data <- c(list(data), as.list(params))
     emp_vals <- do.call(dfunc, args_data)
 
-    # Guard against zero or negative densities inside exponents
+    # Shield against zero/negative densities within exponents
     emp_vals[is.na(emp_vals) | is.infinite(emp_vals) | emp_vals <= 0] <- 1e-9
     emp_term <- mean(((1 + alpha) / alpha) * (emp_vals^alpha), na.rm = TRUE)
 
     return(int_val - emp_term)
   }
 
-  # Run optimization with box constraints (L-BFGS-B)
+  # --- Run Optimization Engine Using Nelder-Mead ---
   opt <- tryCatch({
     if (alpha == 0) {
+      # Standard Maximum Likelihood Estimation (MLE) alternative layout
       mle_obj <- function(params) {
-        if (any(params <= 0)) return(1e10)
+        if (any(params <= 1e-5)) return(1e10)
         args_data <- c(list(data), as.list(params))
         vals <- do.call(dfunc, args_data)
         vals[vals <= 0] <- 1e-9
         -sum(log(vals), na.rm = TRUE)
       }
-      stats::optim(start_params, mle_obj, method = "L-BFGS-B", lower = rep(1e-4, length(start_params)))
+      stats::optim(start_params, mle_obj, method = "Nelder-Mead",
+                   control = list(maxit = 1000, reltol = 1e-8))
     } else {
-      stats::optim(start_params, mdpde_objective, method = "L-BFGS-B", lower = rep(1e-4, length(start_params)))
+      stats::optim(start_params, mdpde_objective, method = "Nelder-Mead",
+                   control = list(maxit = 1000, reltol = 1e-8))
     }
   }, error = function(e) {
-    # Emergency fallback if optimization system fails to converge
+    # Emergency fallback if simplex collapses or fails completely
     list(par = start_params)
   })
 

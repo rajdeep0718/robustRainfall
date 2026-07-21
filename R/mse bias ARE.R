@@ -1,6 +1,6 @@
 #' Calculate SE, Bias, MSE, and Asymptotic Relative Efficiency (ARE)
 #' @export
-calculate_metrics <- function(data, dist_name, alpha, estimated_params, B = 50) {
+calculate_metrics <- function(data, dist_name, alpha, estimated_params, B = 1000) {
   n_pars <- length(estimated_params)
   boot_mdpde <- matrix(NA, nrow = B, ncol = n_pars)
   boot_mle   <- matrix(NA, nrow = B, ncol = n_pars)

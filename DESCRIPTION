@@ -2,8 +2,8 @@ Package: robustRainfall
 Type: Package
 Title: Robust Minimum Density Power Divergence Estimation for Rainfall Data
 Version: 1.0.0
-Author: Data Scientist
-Maintainer: Data Scientist <danieljack1817@gmail.com>
+Author: Rajdeep Nandi
+Maintainer: Rajdeep Nandi <danieljack1817@gmail.com>
 Description: Implements Minimum Density Power Divergence Estimation (MDPDE) across 20+ probability distributions. Designed specifically for daily rainfall data validation, robust parameter tracking across alpha tuning grids, metric comparison against MLE, and comprehensive non-parametric goodness-of-fit testing.
 License: GPL-3
 Encoding: UTF-8
