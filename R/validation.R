@@ -12,21 +12,21 @@ fit_rainfall <- function(data, target_dist, alpha_grid = c(0.0, 0.1, 0.2, 0.3, 0
   # Loop across parameter alpha tuning layers
   for (a in alpha_grid) {
     pars <- calculate_mdpde(clean_data, target_dist, alpha = a, start_params = initial_guess)
-    metrics <- calculate_metrics(clean_data, target_dist, alpha = a, estimated_params = pars)
+    #metrics <- calculate_metrics(clean_data, target_dist, alpha = a, estimated_params = pars)
 
     # Track statistics across parameter indexes
-    for (p_idx in 1:length(pars)) {
-      row_entry <- data.frame(
-        Alpha = a,
-        Parameter_Index = paste0("Param_", p_idx),
-        Estimate = pars[p_idx],
-        Bias = metrics$Bias[p_idx],
-        SE = metrics$SE[p_idx],
-        MSE = metrics$MSE[p_idx],
-        ARE = metrics$ARE[p_idx]
-      )
-      performance_summary <- rbind(performance_summary, row_entry)
-    }
+   # for (p_idx in 1:length(pars)) {
+   #   row_entry <- data.frame(
+   #     Alpha = a,
+   #     Parameter_Index = paste0("Param_", p_idx),
+   #     Estimate = pars[p_idx],
+   #     Bias = metrics$Bias[p_idx],
+   #     SE = metrics$SE[p_idx],
+   #     MSE = metrics$MSE[p_idx],
+   #     ARE = metrics$ARE[p_idx]
+   #   )
+   #   performance_summary <- rbind(performance_summary, row_entry)
+   # }
 
     # Calculate Goodness-of-Fit stats
     dfunc <- .resolve_density(target_dist)
@@ -42,8 +42,8 @@ fit_rainfall <- function(data, target_dist, alpha_grid = c(0.0, 0.1, 0.2, 0.3, 0
 
   # --- Automated Selection of Optimum Alpha ---
   # Defined as the alpha value that minimizes the cumulative structural parameter MSE
-  agg_mse <- aggregate(MSE ~ Alpha, data = performance_summary, FUN = sum)
-  optimum_alpha <- agg_mse$Alpha[which.min(agg_mse$MSE)]
+  #agg_mse <- aggregate(MSE ~ Alpha, data = performance_summary, FUN = sum)
+  #optimum_alpha <- agg_mse$Alpha[which.min(agg_mse$MSE)]
 
   return(list(
     Optimum_Alpha = optimum_alpha,
